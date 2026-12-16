@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>האני המואר</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="דשבורד יומי אישי בעברית. האדם עונה על בדיקת בוקר קצרה, בוחר פעולה קשה אחת ומסמן הרגלי בסיס, רואה את לוח היום ומשימות חשובות, סוגר את היום בערב, קורא עלייה יומית מפרשת השבוע וציטוט, עוקב ביומן שבועי וחודשי, ובתחתית גלריית חזון לגיל 40. עמוד אחד בגלילה למטה, עיצוב לילי כהה עם זהב וקווים ישרים. Daily planner, morning routine, habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;600;700&family=Playpen+Sans+Hebrew:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one readable column that scrolls down. Structure comes from space and one hairline per section, not from boxes. Single dark theme by choice. Spacing on an 8px grid, touch targets 48px. */
+:root{color-scheme:dark;--night:#0d1424;--surface:#172039;--line:#25314e;--ink:#eef1f8;--soft:#a3aecb;--gold:#e9c46a;--rest:#7fb3d9;--ok:#8fd0a0;--display:"IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif;--body:"IBM Plex Sans Hebrew","Segoe UI",Arial,sans-serif;--hand:"Playpen Sans Hebrew","Segoe Print","Comic Sans MS",cursive}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important}
+html,body{margin:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;padding-bottom:64px;-webkit-text-size-adjust:100%}
+h1,h2{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+
+/* header */
+.top{padding:28px 0 0}
+.brand{display:flex;gap:12px;align-items:center}
+.brand img{width:44px;height:44px;display:block;flex:0 0 auto}
+.dates{font-size:14px;line-height:1.45;color:var(--soft)}
+.dates b{display:block;color:var(--gold);font-weight:600}
+.top h1{font-size:clamp(30px,8.4vw,40px);line-height:1.15;margin-top:20px;letter-spacing:-.01em}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.pill{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;font-weight:700;font-size:15px;background:var(--surface);color:var(--soft)}
+.pill[data-type="recovery"]{background:var(--rest);color:var(--night)}
+.pill[data-type="floor"]{background:var(--surface);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.pill[data-type="push"]{background:var(--gold);color:var(--night)}
+.quiet{min-height:36px;padding:0 14px;background:transparent;border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--ink)}
+.nudge{margin-top:16px;padding:14px 16px;background:var(--surface);border-inline-start:3px solid var(--gold);font-size:16px}
+
+/* sections */
+.sec{margin-top:48px;padding-top:32px;border-top:1px solid var(--line);scroll-margin-top:8px}
+.sec:first-of-type{margin-top:32px}
+.sec h2{font-size:24px;line-height:1.25}
+.sub{color:var(--soft);font-size:15px;margin-top:4px}
+.body{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.lbl{display:block;font-weight:600;font-size:14px;color:var(--soft);margin:12px 0 0}
+.lbl:first-child{margin-top:0}
+.note{color:var(--soft);font-size:14px;line-height:1.55}
+.big{font-size:19px;line-height:1.7}
+.ltr{direction:ltr;text-align:right;unicode-bidi:plaintext}
+
+/* controls */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg button{min-height:48px;padding:0 2px;border:0;background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--night)}
+input[type=text],textarea{width:100%;min-height:52px;background:transparent;border:1px solid var(--line);padding:12px 14px}
+input[type=text]:focus,textarea:focus{border-color:var(--gold);outline:0}
+textarea{resize:vertical;min-height:88px;display:block}
+::placeholder{color:#7783a3}
+.btn{min-height:52px;padding:0 20px;border:0;background:var(--gold);color:var(--night);font-weight:700}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled,.seg button:disabled,input:disabled,textarea:disabled{opacity:.45;cursor:not-allowed}
+.check{display:flex;gap:14px;align-items:center;min-height:56px;padding:8px 16px;background:var(--surface);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--gold);flex:0 0 auto}
+.check.done{box-shadow:inset -3px 0 0 var(--ok)}
+.check.done span{color:var(--ok)}
+.sumrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 16px;background:var(--surface);font-weight:600}
+.link{background:none;border:0;color:var(--gold);font-weight:600;padding:8px 0;min-height:44px}
+details.more{margin-top:4px}
+details.more summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:44px;display:flex;align-items:center}
+
+/* agenda */
+.agenda{list-style:none;margin:0;padding:0}
+.agenda li{display:grid;grid-template-columns:60px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.agenda li:last-child{border-bottom:0}
+.agenda li.past{opacity:.45}
+.agenda .t{font-variant-numeric:tabular-nums;font-weight:700;color:var(--soft);direction:ltr;text-align:right}
+.agenda li.now .t{color:var(--gold)}
+.agenda .w{font-weight:600;line-height:1.4}.agenda .p{color:var(--soft);font-size:14px}
+
+/* tasks */
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tasks li{display:flex;gap:14px;align-items:center;min-height:56px;padding:8px 16px;background:var(--surface)}
+.tasks li.done span{text-decoration:line-through;color:var(--soft)}
+.tasks input{width:22px;height:22px;accent-color:var(--gold);flex:0 0 auto}
+.tasks span{flex:1;overflow-wrap:anywhere}
+.tasks .x{border:0;background:transparent;color:var(--soft);min-height:44px;padding:0 4px;font-size:14px}
+.addrow{display:flex;gap:8px}.addrow input{flex:1;min-width:0}
+
+/* parasha */
+.aliyot{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.aliyot button{min-height:48px;border:0;background:var(--surface);font-weight:700;color:var(--soft)}
+.aliyot button.today{box-shadow:inset 0 -3px 0 var(--gold)}
+.aliyot button[aria-pressed="true"]{background:var(--gold);color:var(--night)}
+.verses{font-weight:700;margin-top:12px}
+
+/* quote */
+.emblem{display:flex;gap:16px;align-items:center}
+.emblem svg{width:96px;height:96px;flex:0 0 auto;display:block}
+.who{font-weight:700;color:var(--gold)}
+.src{color:var(--soft);font-size:14px}
+.quote{font-family:var(--hand);font-size:22px;line-height:1.65;margin:12px 0 0}
+.orig{color:var(--soft);font-size:16px;font-family:var(--hand)}
+
+/* log */
+.wk{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.wk th,.wk td{padding:12px 4px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+.wk th{color:var(--soft);font-weight:600;font-size:13px;padding-top:4px}
+.wk tr.today td{color:var(--gold);font-weight:700}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.mgrid .hd{color:var(--soft);font-size:12px;text-align:center}
+.mgrid .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums;background:var(--surface);color:var(--soft)}
+.mgrid .d.l1{background:#3a3a2c;color:var(--ink)}.mgrid .d.l2{background:#7a6936;color:var(--ink)}.mgrid .d.l3{background:var(--gold);color:var(--night);font-weight:700}
+.mgrid .d.rest{background:#27445c;color:var(--ink)}
+.mgrid .d.today{outline:2px solid var(--ink);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;margin-inline-end:6px;vertical-align:-1px}
+
+/* vision: full image, never cropped */
+.vfeat{display:block;width:100%;height:auto;background:var(--surface)}
+.vmeta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:16px}
+.vcount{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.vthumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.vthumbs button{padding:0;border:0;background:var(--surface);aspect-ratio:1;opacity:.55;transition:opacity .2s}
+.vthumbs button[aria-pressed="true"]{opacity:1;outline:2px solid var(--gold);outline-offset:-2px}
+.vthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* rail: slim icons in the right gutter, visible only while scrolling */
+.rail{position:fixed;right:2px;top:50%;z-index:9;opacity:0;pointer-events:none;transform:translate(8px,-50%);transition:opacity .45s cubic-bezier(.22,.61,.36,1),transform .45s cubic-bezier(.22,.61,.36,1)}
+.rail.show,.rail:focus-within{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+.chips-in{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.chip{--s:1;width:calc(20px*var(--s));height:calc(20px*var(--s));padding:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(23,32,57,.92);color:var(--soft);transition:width .3s cubic-bezier(.22,.61,.36,1),height .3s cubic-bezier(.22,.61,.36,1),background-color .3s,color .3s;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.chip svg{width:60%;height:60%;display:block}
+.chip[aria-current="true"]{background:var(--gold);color:var(--night)}
+
+/* sixty seconds */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(8,12,22,.94);display:none;align-items:center;justify-content:center;padding:20px}
+.veil.open{display:flex}
+.sheet{width:min(100%,420px);background:var(--surface);padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.sheet h2{font-size:24px}
+.breath{width:120px;height:120px;clip-path:circle(50%);margin:8px auto;background:radial-gradient(circle,var(--gold) 0,rgba(233,196,106,.15) 70%);animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.6)}50%{transform:scale(1)}}
+.count{font-size:44px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.foot{margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav class="rail" id="rail" aria-label="ניווט בין חלקי הדף"><div class="chips-in" id="chips"></div></nav>
+<div class="wrap">
+
+<header class="top">
+  <div class="brand"><img src="logo.png" alt="הלוגו של האני המואר" width="44" height="44"><div class="dates"><b id="dateLine">היום</b><span id="hebDate"></span></div></div>
+  <h1 id="greet">האני המואר</h1>
+  <div class="toprow">
+    <span class="pill" id="typePill" data-type="">סוג היום ייקבע בבדיקת הבוקר</span>
+    <button class="quiet" id="fabTop" type="button">מבולבל</button>
+    <button class="quiet" id="installBtn" type="button" hidden>התקן כאפליקציה</button>
+  </div>
+  <div class="nudge" id="nudge" role="status">נתחיל בשתי שאלות קצרות.</div>
+</header>
+
+<main>
+  <section class="sec" id="c-morning" data-name="בדיקת בוקר">
+    <h2>בדיקת בוקר</h2>
+    <div class="body" id="mornForm">
+      <span class="lbl" id="l-sleep">כמה שעות ישנת?</span>
+      <div class="seg" id="sleepSeg" role="group" aria-labelledby="l-sleep"></div>
+      <span class="lbl" id="l-energy">רמת אנרגיה עכשיו, מ-1 עד 5</span>
+      <div class="seg" id="energySeg" role="group" aria-labelledby="l-energy"></div>
+      <details class="more"><summary>איך נקבע סוג היום</summary><p class="note">מתחת ל-6 שעות שינה, או אנרגיה 1 עד 2: יום התאוששות. 7 שעות ומעלה עם אנרגיה 4 עד 5: יום דחיפה. כל השאר: יום רצפה. הנתונים קובעים, לא מצב הרוח.</p></details>
+    </div>
+    <div class="body" id="mornSum" hidden><div class="sumrow"><span id="mornSumText"></span><button class="link" id="mornEdit" type="button">שינוי</button></div></div>
+  </section>
+
+  <section class="sec" id="c-day" data-name="היום שלי">
+    <h2>היום שלי</h2>
+    <p class="sub">פעולה קשה אחת ושלושה הרגלי בסיס.</p>
+    <div class="body">
+      <div id="hardWrap" style="display:flex;flex-direction:column;gap:8px"><label class="lbl" for="hardInput">הפעולה הקשה של היום</label>
+        <input type="text" id="hardInput" maxlength="140" placeholder="דבר אחד שאתה דוחה" autocomplete="off">
+        <label class="check" id="hardCheck"><input type="checkbox" id="hardDone"><span>עשיתי אותה</span></label></div>
+      <p class="sumrow" id="hardRest" hidden>היום אין פעולה קשה. התאוששות היא המשימה, והיא נחשבת הצלחה.</p>
+      <span class="lbl">הרגלי בסיס</span>
+      <label class="check"><input type="checkbox" id="b-move"><span id="moveText">תנועה</span></label>
+      <label class="check"><input type="checkbox" id="b-protein"><span>חלבון בכל ארוחה</span></label>
+      <label class="check"><input type="checkbox" id="b-sleep"><span>במיטה עד 22:00</span></label>
+    </div>
+  </section>
+
+  <section class="sec" id="c-today" data-name="מה היום">
+    <h2>מה היום</h2>
+    <p class="sub">לוח היום מהיומן שלך.</p>
+    <div class="body"><ul class="agenda" id="agenda"><li><span class="t"></span><span class="p">טוען את היומן…</span></li></ul>
+    <p class="note" id="agendaFresh"></p></div>
+  </section>
+
+  <section class="sec" id="c-tasks" data-name="משימות חשובות">
+    <h2>משימות חשובות</h2>
+    <p class="sub">עד שלוש פתוחות בו-זמנית.</p>
+    <div class="body">
+      <ul class="tasks" id="taskList"></ul>
+      <p class="note" id="taskEmpty">אין משימות פתוחות.</p>
+      <form class="addrow" id="taskForm"><input type="text" id="taskInput" maxlength="140" placeholder="משימה חדשה" aria-label="משימה חדשה" autocomplete="off"><button class="btn" id="taskAdd" type="submit">הוסף</button></form>
+      <p class="note" id="taskMsg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="c-evening" data-name="סגירת היום">
+    <h2>סגירת היום</h2>
+    <p class="sub">עובדות בלבד. עשיתי או לא עשיתי.</p>
+    <div class="body">
+      <p class="sumrow" id="eveSummary">עדיין אין נתונים מהיום.</p>
+      <label class="lbl" for="eveFact">משפט עובדות אחד על היום</label>
+      <textarea id="eveFact" maxlength="240" placeholder="מה קרה בפועל, בלי פרשנות"></textarea>
+      <button class="btn" id="eveClose" type="button">סגור את היום</button>
+      <p class="note" id="eveMsg" role="status"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="c-parasha" data-name="פרשת השבוע">
+    <h2 id="parashaTitle">פרשת השבוע</h2>
+    <p class="sub" id="parashaSub">עלייה אחת ליום. הקו הזהוב מסמן את היום.</p>
+    <div class="body">
+      <div class="aliyot" id="aliyot" role="group" aria-label="עליות"></div>
+      <p class="verses" id="aliyahRef"></p>
+      <p class="big" id="aliyahText">אין עדיין תוכן לשבוע הזה.</p>
+      <p class="note">חלוקת העליות נבדקה מול לוח הקריאה של Hebcal. התקציר שלי.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="c-quote" data-name="ציטוט היום">
+    <h2>ציטוט היום</h2>
+    <p class="sub" id="quoteWhy">דמות אחת ליום, לפי סוג היום.</p>
+    <div class="body">
+      <div class="emblem"><span id="quoteArt"></span><div><div class="who" id="quoteWho"></div><div class="src" id="quoteSrc"></div></div></div>
+      <blockquote class="quote" id="quoteHe"></blockquote>
+      <p class="orig ltr" id="quoteOrig"></p>
+      <p class="note" id="quoteNote"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="c-log" data-name="יומן מעקב">
+    <h2>יומן מעקב</h2>
+    <p class="sub">מה שסימנת בפועל, יום אחרי יום.</p>
+    <div class="body">
+      <div class="seg" role="group" aria-label="טווח"><button type="button" id="tabW" aria-pressed="true">שבוע</button><button type="button" id="tabM" aria-pressed="false">חודש</button></div>
+      <div id="logWeek"><table class="wk"><thead><tr><th>יום</th><th>סוג</th><th>בסיס</th><th>קשה</th><th>נסגר</th></tr></thead><tbody id="wkBody"></tbody></table></div>
+      <div id="logMonth" hidden><p class="lbl" id="mTitle"></p><div class="mgrid" id="mGrid"></div>
+        <div class="legend"><span><i style="background:var(--surface)"></i>אין נתונים</span><span><i style="background:#3a3a2c"></i>1 מתוך 3</span><span><i style="background:#7a6936"></i>2 מתוך 3</span><span><i style="background:var(--gold)"></i>3 מתוך 3</span><span><i style="background:#27445c"></i>התאוששות</span></div></div>
+      <p class="note" id="logSum"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="c-vision" data-name="החזון לגיל 40">
+    <h2>החזון לגיל 40</h2>
+    <p class="sub">תמונה אחת ביום. לחיצה על תמונה קטנה מחליפה אותה.</p>
+    <div class="body">
+      <img class="vfeat" id="vImg" alt="" width="880" height="1100">
+      <div class="vthumbs" id="vThumbs" role="group" aria-label="כל תמונות החזון"></div>
+      <div class="vmeta"><span class="who" id="vTitle"></span><span class="vcount" id="vCount"></span></div>
+      <p id="vMeaning"></p>
+      <span class="lbl">פעולה של עד עשר דקות</span>
+      <p class="big" id="vAction"></p>
+      <button class="btn" id="vUse" type="button">קבע כפעולה הקשה של היום</button>
+      <div class="pager"><button class="btn ghost" id="vPrev" type="button">הקודמת</button><button class="btn ghost" id="vNext" type="button">הבאה</button></div>
+      <p class="note">התמונות נוצרו בבינה מלאכותית מהתמונות שלך. הניסוחים הם טיוטה שלי, ואתה מתקן.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><p class="note" id="sync">טוען את הנתונים שלך…</p></footer>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="veilTitle">
+  <div class="sheet">
+    <h2 id="veilTitle">שישים שניות</h2>
+    <div id="step1"><div class="breath" aria-hidden="true"></div><p class="note" style="text-align:center;margin-bottom:16px">שלוש נשימות איטיות. שאיפה כשהעיגול גדל, נשיפה כשהוא קטן.</p><button class="btn" id="breathBtn" type="button" style="width:100%">נשימה 1 מתוך 3</button></div>
+    <div id="step2" hidden><label class="lbl" for="factInput" style="margin-bottom:8px">משפט עובדות אחד: מה קורה עכשיו?</label><input type="text" id="factInput" maxlength="160" autocomplete="off"><button class="btn" id="factBtn" type="button" style="width:100%;margin-top:16px">המשך</button></div>
+    <div id="step3" hidden><label class="lbl" for="twoInput" style="margin-bottom:8px">פעולה אחת של שתי דקות</label><input type="text" id="twoInput" maxlength="120" autocomplete="off"><button class="btn" id="twoBtn" type="button" style="width:100%;margin-top:16px">התחל שתי דקות</button><div class="count" id="twoCount" hidden>2:00</div></div>
+    <button class="btn ghost" id="veilClose" type="button">סגור</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function pad(n){return (n<10?"0":"")+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var now=new Date(), TODAY=ymd(now);
+
+/* ---------- content ---------- */
+var PARASHA={
+"2026-12-19":{name:"ויגש",book:"בראשית",a:[
+["מד:יח עד מד:ל","יהודה ניגש אל יוסף ומספר על אביו הזקן ועל הקשר שלו לבנימין."],
+["מד:לא עד מה:ז","יהודה מציע את עצמו כעבד במקום בנימין. יוסף מתוודע לאחיו: אני יוסף, העוד אבי חי."],
+["מה:ח עד מה:יח","יוסף אומר לאחים: לא אתם שלחתם אותי אלא האלוקים. הוא שולח להביא את יעקב לגושן, ופרעה מזמין את המשפחה."],
+["מה:יט עד מה:כז","עגלות וצידה לדרך. האחים מבשרים ליעקב שיוסף חי, ורוחו חוזרת כשהוא רואה את העגלות."],
+["מה:כח עד מו:כז","יעקב יוצא למצרים. בבאר שבע ה' אומר לו: אל תירא מרדה מצרימה. שבעים הנפשות נמנות."],
+["מו:כח עד מז:י","יוסף פוגש את אביו בגושן ובוכה על צווארו. יעקב עומד לפני פרעה ומברך אותו."],
+["מז:יא עד מז:כז","יוסף מכלכל את משפחתו. בשנות הרעב הוא קונה את אדמת מצרים לפרעה. ישראל מתיישבים בגושן ומתרבים."]]},
+"2026-12-26":{name:"ויחי",book:"בראשית",a:[
+["מז:כח עד מח:ט","יעקב חי שבע עשרה שנה במצרים ומשביע את יוסף לקבור אותו בארץ. יוסף מביא את מנשה ואפרים, ויעקב מאמץ אותם כבניו."],
+["מח:י עד מח:טז","יעקב משכל את ידיו ושם את ימינו על אפרים הצעיר. המלאך הגואל אותי מכל רע יברך את הנערים."],
+["מח:יז עד מח:כב","יוסף מנסה להזיז את היד, ויעקב מסרב: הקטן יגדל ממנו. ישימך אלוקים כאפרים וכמנשה."],
+["מט:א עד מט:יח","ברכות יעקב לראובן, שמעון ולוי, יהודה, זבולון, יששכר ודן. לישועתך קיויתי ה'."],
+["מט:יט עד מט:כו","ברכות גד, אשר, נפתלי ויוסף. בן פורת יוסף."],
+["מט:כז עד נ:כ","ברכת בנימין. יעקב מצווה להיקבר במערת המכפלה ומת. מסע הקבורה לכנען. יוסף לאחיו: אתם חשבתם עלי רעה, אלוקים חשבה לטובה."],
+["נ:כא עד נ:כו","יוסף מנחם את אחיו ומכלכל אותם. הוא משביע את בני ישראל להעלות את עצמותיו, ומת בן מאה ועשר."]]},
+"2027-01-02":{name:"שמות",book:"שמות",a:[
+["א:א עד א:יז","שמות בני ישראל. מלך חדש משעבד את העם. המיילדות שפרה ופועה יראות את האלוקים ומחיות את הילדים."],
+["א:יח עד ב:י","פרעה גוזר להשליך כל בן ליאור. משה נולד, מוסתר בתיבה, ובת פרעה מאמצת אותו."],
+["ב:יא עד ב:כה","משה יוצא אל אחיו, הורג את המצרי ובורח למדיין. הוא נושא את ציפורה. אלוקים שומע את נאקת ישראל."],
+["ג:א עד ג:טו","הסנה הבוער. של נעליך מעל רגליך. ה' שולח את משה: אהיה אשר אהיה."],
+["ג:טז עד ד:יז","הוראות השליחות ושלושת האותות. משה: לא איש דברים אנכי. אהרן יהיה לו לפה."],
+["ד:יח עד ד:לא","משה חוזר למצרים. המלון וציפורה. הוא פוגש את אהרן, והעם מאמין."],
+["ה:א עד ו:א","שלח את עמי. פרעה מכביד את העבודה ומפסיק לתת תבן. משה שואל: למה הרעותה. ה' עונה: עתה תראה."]]},
+"2027-01-09":{name:"וארא",book:"שמות",a:[
+["ו:ב עד ו:יג","וארא אל האבות. ארבע לשונות הגאולה. העם לא שומע מקוצר רוח ומעבודה קשה."],
+["ו:יד עד ו:כח","ייחוס ראובן, שמעון ולוי, עד משה ואהרן."],
+["ו:כט עד ז:ז","משה: אני ערל שפתיים. אהרן יהיה נביאו. משה בן שמונים ואהרן בן שמונים ושלוש."],
+["ז:ח עד ח:ו","המטה הופך לתנין. מכת דם. מכת צפרדע, ופרעה מבקש להסיר אותה למחר."],
+["ח:ז עד ח:יח","הצפרדעים מתות ופרעה מכביד את לבו. כינים: אצבע אלוקים היא. התראה על ערוב, וארץ גושן מופלית."],
+["ח:יט עד ט:טז","ערוב. דבר. שחין. התראה על הברד: בעבור זאת העמדתיך, בעבור הראותך את כוחי."],
+["ט:יז עד ט:לה","ברד ואש בתוכו. פרעה: חטאתי הפעם. הפשתה והשעורה נוכו. פרעה שב ומכביד את לבו."]]}
+};
+var QUOTES={
+kook:{who:"הרב אברהם יצחק הכהן קוק",he:"הצדיקים הטהורים אינם קובלים על הרשעה אלא מוסיפים צדק, אינם קובלים על הכפירה אלא מוסיפים אמונה, אינם קובלים על הבערות אלא מוסיפים חכמה.",orig:"",src:"ערפלי טוהר",note:"מקור עברי, בנחלת הכלל."},
+sadh:{who:"סהאדגורו",he:"אחריות פירושה פשוט היכולת שלך להגיב.",orig:"Responsibility simply means your ability to respond.",src:"Inner Engineering, 2016",note:"התרגום לעברית שלי."},
+frankl:{who:"ויקטור פרנקל",he:"לבחור את עמדתו בכל מערכת נסיבות נתונה.",orig:"to choose one's attitude in any given set of circumstances",src:"האדם מחפש משמעות, 1946",note:"קטע ממשפט ארוך יותר. התרגום לעברית שלי."},
+camus:{who:"אלבר קאמי",he:"צריך לדמיין את סיזיפוס מאושר.",orig:"One must imagine Sisyphus happy.",src:"המיתוס של סיזיפוס, 1942",note:"המשפט שחותם את המסה. התרגום לעברית שלי."},
+gogg:{who:"דיוויד גוגינס",he:"הכחשה היא אזור הנוחות המוחלט.",orig:"Denial is the ultimate comfort zone.",src:"Can't Hurt Me, 2018",note:"התרגום לעברית שלי."},
+jung:{who:"קרל יונג",he:"כשמצב פנימי אינו נעשה מודע, הוא מתרחש בחוץ, כגורל.",orig:"when an inner situation is not made conscious, it happens outside, as fate",src:"Aion, סעיף 126, 1951",note:"זה הנוסח המקורי. הגרסה הנפוצה ברשת אינה שלו. התרגום לעברית שלי."}
+};
+var ART={
+frankl:['<path d="M30 80V22l30-8v74z"/><path d="M60 14l10 4v62l-10 8"/><circle cx="53" cy="50" r="1.8"/><path d="M72 30l15-8M72 48h17M72 66l15 8"/>','M34 34l22-6M34 44l22-6M34 54l22-6M34 64l22-6M34 74l22-6'],
+camus:['<path d="M8 84L76 32l12 52z"/><circle cx="50" cy="39" r="11"/><circle cx="78" cy="14" r="5"/><path d="M78 4v3M78 21v3M68 14h3M85 14h3"/>','M28 78l12-9M42 80l14-11M56 80l14-11M70 80l10-8M44 43l9 6M46 37l10 8M50 32l8 6'],
+gogg:['<path d="M8 84h18V68h18V52h18V36h18V20h10"/><path d="M80 12l10 8-10 8"/><path d="M8 84h82"/>','M30 82l10-10M30 76l6-6M48 82l10-10M48 72l12-12M48 62l6-6M66 82l10-10M66 70l12-12M66 58l12-12M66 46l8-8M84 82l6-6M84 70l6-6M84 58l6-6M84 46l6-6M84 34l6-6'],
+sadh:['<circle cx="48" cy="48" r="3.5"/><circle cx="48" cy="48" r="14"/><circle cx="48" cy="48" r="26"/><circle cx="48" cy="48" r="38"/>','M40 40l4 4M52 52l4 4M30 30l5 5M61 61l5 5M21 21l5 5M70 70l5 5M56 40l-4 4M44 52l-4 4M66 30l-5 5M35 61l-5 5'],
+kook:['<path d="M8 76h80"/><path d="M26 76a22 22 0 0 1 44 0"/><path d="M48 46V20M30 52L16 36M66 52l14-16M22 64L6 58M74 64l16-6"/>','M32 74l6-11M40 74l7-15M49 74l7-15M58 74l6-11M12 84h20M40 84h30M76 84h10'],
+jung:['<circle cx="48" cy="48" r="34"/><path d="M48 14a34 34 0 0 0 0 68z" fill="#2f2f33" fill-opacity=".5"/><circle cx="48" cy="48" r="10" fill="#efe9dc"/>','M20 34l24-14M16 46l28-16M15 58l29-17M18 70l26-15M26 78l18-10M52 30l22 0M52 66l22 0']
+};
+function artSvg(k){var a=ART[k];
+  return '<svg viewBox="0 0 96 96" role="img" aria-label="\u05d0\u05d9\u05d5\u05e8 \u05e1\u05de\u05dc\u05d9 \u05d1\u05e2\u05d9\u05e4\u05e8\u05d5\u05df"><defs><filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.9"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="9"/><feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0.16 0"/></filter></defs>'
+  +'<rect width="96" height="96" fill="#efe9dc"/><rect width="96" height="96" filter="url(#grain)"/>'
+  +'<g filter="url(#pencil)" fill="none" stroke="#2f2f33" stroke-linecap="round" stroke-linejoin="round">'
+  +'<g stroke-width="1.7">'+a[0]+'</g><g stroke-width="1" opacity=".5" transform="translate(.7 .6) rotate(.6 48 48)">'+a[0]+'</g>'
+  +'<path stroke-width=".9" opacity=".55" d="'+a[1]+'"/></g></svg>'}
+var VISION=[
+["01-portrait","האיש בגיל 40","הפורטרט המרכזי. האדם שכל שאר התמונות מתארות.","כתוב משפט אחד: מה האיש הזה עשה היום, שאתה עוד לא עושה."],
+["02-kotel","תפילה בכוונה","תפילה שיש בה נוכחות מלאה.","תפילה אחת היום, כשהטלפון בחדר אחר."],
+["03-synagogue","תפילה בציבור","מקום קבוע בבית הכנסת.","קבע לאיזה מניין אתה הולך השבוע, ורשום ביומן."],
+["04-chavruta","לימוד עם חברותא","לימוד תורה קבוע, עם אנשים.","עשר דקות לימוד, או הודעה אחת לחבר כדי לקבוע חברותא."],
+["05-havdalah","שבת והבדלה","שבת שיש לה התחלה וסוף ברורים.","הכן את הנר, הבשמים והכוס למוצאי שבת."],
+["06-father","אבא","משפחה משלך, ואבא נוכח.","כתוב שלוש שורות: איזה אבא אתה רוצה להיות."],
+["07-gym","כוח","גוף חזק לאורך שנים.","סט אחד עד כשל, של תרגיל אחד."],
+["08-running","סיבולת","לב וריאות שמחזיקים מרחק.","עשר דקות ריצה קלה או הליכה מהירה."],
+["09-sauna","התאוששות","מנוחה שהיא חלק מהאימון.","עשר דקות מתיחות, או מקלחת חמה בלי מסך."],
+["10-hot-tub","מנוחה שמגיעה לך","לנוח בלי רגשות אשם.","עשר דקות מנוחה, בלי טלפון ובלי להצדיק אותה."],
+["11-work","עבודה עמוקה","עבודה מרוכזת על מה שחשוב.","עשר דקות על המשימה שאתה דוחה, עם טיימר ובלי התראות."],
+["12-cooking","אוכל ביתי","תזונה שאתה מכין בעצמך.","הכן מנת חלבון אחת למחר."],
+["13-grooming","הופעה","אדם שמכבד את עצמו גם במראה.","חמש דקות טיפוח מול המראה."],
+["14-sunset-wine","שלווה בסוף היום","ערב שקט, בלי מרדף.","עשר דקות בחוץ בשקיעה, בלי מסך."],
+["15-hiking","חברים","חברות אמיתית, פנים אל פנים.","שלח הודעה לחבר אחד וקבע טיול או פגישה."],
+["16-reading","קריאה","ראש שממשיך ללמוד.","עשרה עמודים לפני השינה."],
+["17-meditation","שקט","יכולת לשבת עם עצמך.","חמש דקות נשימה בישיבה."]
+];
+
+/* ---------- state + storage ---------- */
+var S={day:{},days:{},tasks:[],ready:false,mode:"pending",events:null,calState:"loading",vIdx:0,aIdx:0,logTab:"w"};
+var db=null,dayRef=null,writing=false,dirty=false;
+function setSync(t){$("sync").textContent=t}
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function goLocal(msg){if(S.mode!=="pending")return;S.mode="local";S.day=lsGet("im-day-"+TODAY)||{};S.tasks=lsGet("im-tasks")||[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("im-day-")===0){var v=lsGet(k);if(v)S.days[k.slice(7)]=v}}}catch(e){}S.ready=true;setSync(msg);renderAll()}
+function flushDay(){
+  if(S.mode==="local"){lsSet("im-day-"+TODAY,S.day);return}
+  if(S.mode!=="db"||!S.ready)return;
+  if(writing){dirty=true;return}
+  writing=true;dirty=false;
+  dayRef.set(JSON.parse(JSON.stringify(S.day))).then(function(){writing=false;if(dirty)flushDay()},function(e){writing=false;setSync("השמירה נכשלה. נסה שוב בעוד רגע.")});
+}
+function saveDay(patch){if(!S.ready)return;for(var k in patch)S.day[k]=patch[k];S.day.date=TODAY;renderAll();flushDay()}
+function startDb(d){
+  db=d;S.mode="db";dayRef=db.doc("days/"+TODAY);
+  var t=setTimeout(function(){if(!S.ready)setSync("הנתונים עדיין לא נטענו. הדף ימשיך לנסות.")},10000);
+  dayRef.onSnapshot(function(snap){
+    if(snap.metadata&&snap.metadata.fromCache&&!S.ready)return;
+    if(snap.metadata&&snap.metadata.hasPendingWrites)return;
+    clearTimeout(t);
+    S.day=snap.exists?JSON.parse(JSON.stringify(snap.data())):(S.ready?S.day:{});
+    if(!S.ready){S.ready=true;setSync("הנתונים נשמרים בחשבון שלך ומסונכרנים בין מכשירים.")}
+    renderAll();
+  },function(e){clearTimeout(t);setSync("אין כרגע גישה לנתונים השמורים.")});
+  var from=new Date(TODAY+"T12:00:00");from.setDate(1);from.setDate(from.getDate()-7);
+  db.collection("days").where("date",">=",ymd(from)).onSnapshot(function(q){
+    var m={};q.docs.forEach(function(x){var o=x.data();if(o)m[x.id]=JSON.parse(JSON.stringify(o))});S.days=m;renderLog();
+  },function(){});
+  db.collection("tasks").onSnapshot(function(q){
+    if(q.metadata&&q.metadata.fromCache&&!S.tasksReady)return;
+    S.tasksReady=true;
+    S.tasks=q.docs.map(function(x){var o=JSON.parse(JSON.stringify(x.data()||{}));o.id=x.id;return o});
+    renderTasks();
+  },function(){});
+}
+(function init(){
+  var timer=setTimeout(function(){goLocal("הנתונים נשמרים במכשיר הזה בלבד.")},10000);
+  try{
+    if(window.claude&&typeof window.claude.use==="function"){
+      window.claude.use("db").then(function(d){clearTimeout(timer);if(S.mode!=="pending")return;if(d)startDb(d);else goLocal("הנתונים נשמרים במכשיר הזה בלבד.")},function(){clearTimeout(timer);goLocal("הנתונים נשמרים במכשיר הזה בלבד.")});
+    }else{clearTimeout(timer);goLocal("הנתונים נשמרים במכשיר הזה בלבד.")}
+  }catch(e){clearTimeout(timer);goLocal("הנתונים נשמרים במכשיר הזה בלבד.")}
+})();
+
+/* ---------- logic ---------- */
+function dayType(d){
+  if(d.sleep==null||d.energy==null)return "";
+  if(d.sleep<6||d.energy<=2)return "recovery";
+  if(d.sleep>=7&&d.energy>=4)return "push";
+  return "floor";
+}
+var TYPE_HE={recovery:"יום התאוששות",floor:"יום רצפה",push:"יום דחיפה"};
+var MOVE={recovery:"תנועה: הליכה קלה","floor":"תנועה: הליכה של 20 דקות",push:"תנועה: אימון כוח","":"תנועה"};
+function quoteKey(type){
+  var n=Math.floor(new Date(TODAY+"T12:00:00").getTime()/86400000), dow=new Date(TODAY+"T12:00:00").getDay();
+  if(dow===5)return "jung";
+  if(type==="recovery")return n%2?"kook":"sadh";
+  if(type==="floor")return n%2?"frankl":"camus";
+  if(type==="push")return "gogg";
+  return ["kook","frankl","sadh","camus","gogg","jung"][n%6];
+}
+
+/* ---------- render ---------- */
+function seg(el,values,cur,labelFn,onPick){
+  if(!el.children.length){values.forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=labelFn(v);b.dataset.v=v;b.addEventListener("click",function(){onPick(v)});el.appendChild(b)})}
+  Array.prototype.forEach.call(el.children,function(b){b.setAttribute("aria-pressed",String(Number(b.dataset.v)===cur));b.disabled=!S.ready});
+}
+function setVal(el,v){if(document.activeElement!==el&&el.value!==(v||""))el.value=v||""}
+function setCheck(id,v){var c=$(id);c.checked=!!v;c.disabled=!S.ready;c.closest(".check").classList.toggle("done",!!v)}
+function renderAll(){
+  var d=S.day,type=dayType(d);
+  var pill=$("typePill");pill.dataset.type=type;pill.textContent=type?TYPE_HE[type]:"סוג היום ייקבע בבדיקת הבוקר";
+  seg($("sleepSeg"),[4,5,6,7,8,9],d.sleep,function(v){return v===4?"עד 4":v===9?"9+":String(v)},function(v){saveDay({sleep:v})});
+  seg($("energySeg"),[1,2,3,4,5],d.energy,String,function(v){S.editMorning=false;saveDay({energy:v})});
+  var doneM=d.sleep!=null&&d.energy!=null,showSum=doneM&&!S.editMorning;
+  $("mornForm").hidden=showSum;$("mornSum").hidden=!showSum;
+  if(doneM)$("mornSumText").textContent="ישנת "+(d.sleep===4?"עד 4":d.sleep===9?"9 ומעלה":d.sleep)+" שעות · אנרגיה "+d.energy+" מתוך 5";
+  $("moveText").textContent=MOVE[type];
+  var rest=type==="recovery";$("hardWrap").hidden=rest;$("hardRest").hidden=!rest;
+  setVal($("hardInput"),d.hard);$("hardInput").disabled=!S.ready;
+  setCheck("hardDone",d.hardDone);setCheck("b-move",d.move);setCheck("b-protein",d.protein);setCheck("b-sleep",d.bed);
+  setVal($("eveFact"),d.fact);$("eveFact").disabled=!S.ready;$("eveClose").disabled=!S.ready;
+  var base=(d.move?1:0)+(d.protein?1:0)+(d.bed?1:0);
+  var hardLine=rest?"יום התאוששות, בלי פעולה קשה.":(d.hard?(d.hardDone?"הפעולה הקשה: נעשתה.":"הפעולה הקשה: לא נעשתה."):"לא נבחרה פעולה קשה.");
+  $("eveSummary").textContent=(type?TYPE_HE[type]+". ":"")+"הרגלי בסיס: "+base+" מתוך 3. "+hardLine;
+  $("eveMsg").textContent=d.closed?"היום נסגר. במיטה עד 22:00.":"";
+  renderQuote(type);renderNudge(type);renderLog();
+}
+function renderQuote(type){
+  var k=quoteKey(type),q=QUOTES[k];
+  if($("quoteArt").dataset.k!==k){$("quoteArt").innerHTML=artSvg(k);$("quoteArt").dataset.k=k}
+  $("quoteHe").textContent=q.he;$("quoteOrig").textContent=q.orig;$("quoteOrig").hidden=!q.orig;
+  $("quoteWho").textContent=q.who;$("quoteSrc").textContent=q.src;$("quoteNote").textContent=q.note;
+  $("quoteWhy").textContent=type?("נבחר ל"+TYPE_HE[type]+"."):"דמות אחת ליום. אחרי בדיקת הבוקר הבחירה תתאים לסוג היום.";
+}
+function hm(d){return pad(d.getHours())+":"+pad(d.getMinutes())}
+function renderNudge(type){
+  var d=S.day,h=new Date().getHours()+new Date().getMinutes()/60,t;
+  if(!S.ready)t="הנתונים נטענים. אפשר לקרוא בינתיים את הפרשה והציטוט.";
+  else if(d.closed)t="היום סגור. מחר ב-05:30.";
+  else if(!type)t="נתחיל בשתי שאלות קצרות בכרטיס הבוקר.";
+  else if(h>=21.5)t="עוד מעט 22:00. הגיע הזמן לסגור את היום וללכת לישון.";
+  else if(h>=20)t="הגיע הערב. דקה אחת לסגירת היום, כשנוח לך.";
+  else if(type!=="recovery"&&!d.hard)t="נשאר לבחור פעולה קשה אחת להיום.";
+  else{
+    var nx=null,nowD=new Date();(S.events||[]).forEach(function(e){if(!nx&&e.start&&e.start>nowD)nx=e});
+    if(nx)t="הבא בתור: "+nx.title+" ב-"+hm(nx.start)+".";
+    else if(type!=="recovery"&&d.hard&&!d.hardDone)t="הפעולה הקשה מחכה לך: "+d.hard;
+    else t=type==="recovery"?"יום התאוששות. לאט זה בסדר היום.":"אתה על המסלול. המשך כרגיל.";
+  }
+  $("nudge").textContent=t;
+}
+function renderTasks(){
+  var ul=$("taskList");ul.textContent="";
+  var open=S.tasks.filter(function(t){return !t.done}),done=S.tasks.filter(function(t){return t.done});
+  open.concat(done.slice(-3)).forEach(function(t){
+    var li=document.createElement("li");if(t.done)li.className="done";
+    var c=document.createElement("input");c.type="checkbox";c.checked=!!t.done;c.setAttribute("aria-label","סמן כבוצע");
+    c.addEventListener("change",function(){toggleTask(t,c.checked)});
+    var s=document.createElement("span");s.textContent=t.text||"";
+    var x=document.createElement("button");x.type="button";x.className="x";x.textContent="מחק";x.addEventListener("click",function(){removeTask(t)});
+    li.appendChild(c);li.appendChild(s);li.appendChild(x);ul.appendChild(li);
+  });
+  $("taskEmpty").hidden=open.length+done.length>0;
+  $("taskInput").disabled=!S.ready;$("taskAdd").disabled=!S.ready;
+}
+function saveTasksLocal(){lsSet("im-tasks",S.tasks)}
+function toggleTask(t,v){t.done=v;if(S.mode==="db")db.doc("tasks/"+t.id).set({text:t.text,done:v,created:t.created||0}).catch(function(){});else{saveTasksLocal()}renderTasks()}
+function removeTask(t){S.tasks=S.tasks.filter(function(x){return x!==t&&x.id!==t.id});if(S.mode==="db")db.doc("tasks/"+t.id).delete().catch(function(){});else saveTasksLocal();renderTasks()}
+$("taskForm").addEventListener("submit",function(ev){
+  ev.preventDefault();if(!S.ready)return;
+  var v=$("taskInput").value.trim();if(!v)return;
+  if(S.tasks.filter(function(t){return !t.done}).length>=3){$("taskMsg").textContent="יש כבר שלוש משימות פתוחות. סיים אחת לפני שמוסיפים.";return}
+  $("taskMsg").textContent="";
+  var t={id:"t"+Date.now().toString(36),text:v,done:false,created:Date.now()};
+  S.tasks.push(t);$("taskInput").value="";
+  if(S.mode==="db")db.doc("tasks/"+t.id).set({text:t.text,done:false,created:t.created}).catch(function(){$("taskMsg").textContent="השמירה נכשלה. נסה שוב."});else saveTasksLocal();
+  renderTasks();
+});
+
+/* ---------- weekly and monthly log ---------- */
+var DOW=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+function dayOf(k){return k===TODAY?S.day:(S.days[k]||null)}
+function stat(d){if(!d)return null;var t=dayType(d);if(!t&&!d.move&&!d.protein&&!d.bed&&!d.hard&&!d.closed)return null;return {type:t,base:(d.move?1:0)+(d.protein?1:0)+(d.bed?1:0),hard:t==="recovery"?null:(d.hard?!!d.hardDone:null),closed:!!d.closed}}
+function renderLog(){
+  var base=new Date(TODAY+"T12:00:00"),tb=$("wkBody");if(!tb)return;tb.textContent="";
+  var sun=new Date(base);sun.setDate(base.getDate()-base.getDay());
+  var n=0,bs=0,hd=0,ht=0,keys=[];
+  function cell(tr,t){var td=document.createElement("td");td.textContent=t;tr.appendChild(td)}
+  for(var i=0;i<7;i++){var d=new Date(sun);d.setDate(sun.getDate()+i);var k=ymd(d),st=stat(dayOf(k)),tr=document.createElement("tr");
+    if(k===TODAY)tr.className="today";
+    cell(tr,DOW[i]+" "+d.getDate()+"/"+(d.getMonth()+1));
+    cell(tr,st?(st.type?TYPE_HE[st.type].replace("יום ",""):"לא נקבע"):"אין נתונים");
+    cell(tr,st?st.base+"/3":"");cell(tr,st?(st.hard===null?"אין":st.hard?"כן":"לא"):"");cell(tr,st?(st.closed?"כן":"לא"):"");
+    tb.appendChild(tr);if(S.logTab==="w")keys.push(k)}
+  var g=$("mGrid");g.textContent="";
+  ["א","ב","ג","ד","ה","ו","ש"].forEach(function(x){var h=document.createElement("div");h.className="hd";h.textContent=x;g.appendChild(h)});
+  var first=new Date(base.getFullYear(),base.getMonth(),1,12),last=new Date(base.getFullYear(),base.getMonth()+1,0,12);
+  $("mTitle").textContent=base.toLocaleDateString("he-IL",{month:"long",year:"numeric"});
+  for(var b=0;b<first.getDay();b++)g.appendChild(document.createElement("div"));
+  for(var dd=1;dd<=last.getDate();dd++){var dt=new Date(base.getFullYear(),base.getMonth(),dd,12),kk=ymd(dt),s2=stat(dayOf(kk)),c=document.createElement("div");
+    c.className="d"+(s2?(s2.type==="recovery"?" rest":s2.base?" l"+s2.base:""):"")+(kk===TODAY?" today":"");c.textContent=dd;
+    c.title=s2?("הרגלי בסיס "+s2.base+" מתוך 3"):"אין נתונים";g.appendChild(c);if(S.logTab==="m")keys.push(kk)}
+  keys.forEach(function(k){var s3=stat(dayOf(k));if(!s3)return;n++;bs+=s3.base;if(s3.hard!==null){ht++;if(s3.hard)hd++}});
+  $("logSum").textContent=n?("ימים עם נתונים: "+n+". הרגלי בסיס: "+bs+" מתוך "+(n*3)+". פעולות קשות: "+hd+" מתוך "+ht+"."):"עדיין אין ימים מתועדים בטווח הזה. היומן מתמלא מהסימונים שלך.";
+}
+function setTab(t){S.logTab=t;$("tabW").setAttribute("aria-pressed",String(t==="w"));$("tabM").setAttribute("aria-pressed",String(t==="m"));$("logWeek").hidden=t!=="w";$("logMonth").hidden=t!=="m";renderLog()}
+$("tabW").addEventListener("click",function(){setTab("w")});$("tabM").addEventListener("click",function(){setTab("m")});
+
+/* inputs */
+var hardTimer=null;
+$("hardInput").addEventListener("input",function(){var v=this.value;clearTimeout(hardTimer);hardTimer=setTimeout(function(){saveDay({hard:v})},700)});
+$("hardInput").addEventListener("blur",function(){clearTimeout(hardTimer);if(S.ready&&this.value!==(S.day.hard||""))saveDay({hard:this.value})});
+[["hardDone","hardDone"],["b-move","move"],["b-protein","protein"],["b-sleep","bed"]].forEach(function(p){$(p[0]).addEventListener("change",function(){var o={};o[p[1]]=this.checked;saveDay(o)})});
+$("eveFact").addEventListener("blur",function(){if(S.ready&&this.value!==(S.day.fact||""))saveDay({fact:this.value})});
+$("eveClose").addEventListener("click",function(){saveDay({fact:$("eveFact").value,closed:true})});
+
+/* ---------- parasha ---------- */
+(function(){
+  var d=new Date(TODAY+"T12:00:00"),dow=d.getDay(),sat=new Date(d);sat.setDate(d.getDate()+(6-dow));
+  var P=PARASHA[ymd(sat)],wrap=$("aliyot"),names=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שביעי"];
+  if(!P){$("parashaSub").textContent="התוכן שהוכן מכסה ארבעה שבועות, עד פרשת וארא.";return}
+  $("parashaTitle").textContent="פרשת "+P.name;S.aIdx=dow;
+  function show(i){S.aIdx=i;$("aliyahRef").textContent="עלייה "+names[i]+" · "+P.book+" "+P.a[i][0];$("aliyahText").textContent=P.a[i][1];
+    Array.prototype.forEach.call(wrap.children,function(b,k){b.setAttribute("aria-pressed",String(k===i))})}
+  names.forEach(function(n,i){var b=document.createElement("button");b.type="button";b.textContent="אבגדהוז".charAt(i);b.setAttribute("aria-label","עלייה "+n);b.title="עלייה "+n;if(i===dow)b.className="today";b.addEventListener("click",function(){show(i)});wrap.appendChild(b)});
+  show(dow);
+})();
+
+/* ---------- vision ---------- */
+function showVision(i){
+  var n=VISION.length;S.vIdx=((i%n)+n)%n;var v=VISION[S.vIdx];
+  $("vImg").src="img/"+v[0]+".jpg";$("vImg").alt=v[1];$("vTitle").textContent=v[1];$("vMeaning").textContent=v[2];$("vAction").textContent=v[3];
+  $("vCount").textContent=(S.vIdx+1)+" מתוך "+n;
+  Array.prototype.forEach.call($("vThumbs").children,function(b,k){b.setAttribute("aria-pressed",String(k===S.vIdx))});
+}
+VISION.forEach(function(v,i){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",v[1]);b.title=v[1];var im=document.createElement("img");im.src="thumb/"+v[0]+".jpg";im.alt="";im.loading="lazy";im.width=168;im.height=168;b.appendChild(im);b.addEventListener("click",function(){showVision(i)});$("vThumbs").appendChild(b)});
+showVision(Math.floor(new Date(TODAY+"T12:00:00").getTime()/86400000));
+$("vPrev").addEventListener("click",function(){showVision(S.vIdx-1)});
+$("vNext").addEventListener("click",function(){showVision(S.vIdx+1)});
+$("vUse").addEventListener("click",function(){if(!S.ready)return;saveDay({hard:VISION[S.vIdx][3]});goTo("c-day")});
+$("mornEdit").addEventListener("click",function(){S.editMorning=true;renderAll()});
+
+/* ---------- header ---------- */
+(function(){
+  var h=now.getHours();$("greet").textContent=(h<5?"לילה טוב":h<12?"בוקר טוב":h<17?"צהריים טובים":h<21?"ערב טוב":"לילה טוב")+", נתנאל";
+  $("dateLine").textContent=now.toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  try{
+    var parts=new Intl.DateTimeFormat("he-IL-u-ca-hebrew-nu-latn",{day:"numeric",month:"long",year:"numeric"}).formatToParts(now),o={};
+    parts.forEach(function(p){o[p.type]=p.value});
+    var gem=function(n){var out="",H=[[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]];
+      n=n%1000;while(n>0){if(n===15){out+="טו";break}if(n===16){out+="טז";break}for(var i=0;i<H.length;i++){if(n>=H[i][0]){out+=H[i][1];n-=H[i][0];break}}}
+      return out.length>1?out.slice(0,-1)+"\u05F4"+out.slice(-1):out+"\u05F3"};
+    var dnum=parseInt(o.day,10),ynum=parseInt(o.year,10);
+    if(dnum&&ynum&&o.month)$("hebDate").textContent=gem(dnum)+" ב"+o.month+" "+gem(ynum);
+  }catch(e){}
+})();
+
+/* ---------- section rail: icons, scroll spy, dock effect ---------- */
+var secs=Array.prototype.slice.call(document.querySelectorAll(".sec")),chips=$("chips");
+var ICON={"c-morning":"M3 18h18M6 18a6 6 0 0 1 12 0M12 5v4M4.5 9.5L7 12M19.5 9.5L17 12","c-day":"M6 21V4h11l-3 4 3 4H6","c-today":"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5","c-tasks":"M4 7l2 2 3-4M12 7h8M4 15l2 2 3-4M12 15h8","c-evening":"M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z","c-parasha":"M12 6v14M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1M12 6c2-2 6-2 9-1v14c-3-1-7-1-9 1","c-quote":"M5 17v-6h5v6zM5 11c0-3 2-5 5-5M14 17v-6h5v6zM14 11c0-3 2-5 5-5","c-log":"M4 20V10M10 20V4M16 20v-7M21 20H3","c-vision":"M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 9l3 3-3 3-3-3z"};
+function goTo(id){var el=typeof id==="string"?$(id):secs[id];if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+secs.forEach(function(c,i){var b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("aria-label",c.dataset.name);b.title=c.dataset.name;
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="'+ICON[c.id]+'"/></svg>';
+  b.addEventListener("click",function(){goTo(i)});chips.appendChild(b)});
+(function(){
+  var rail=$("rail"),t=null,hold=false,raf=0;
+  function spy(){
+    raf=0;var y=window.scrollY+window.innerHeight*0.32,tops=secs.map(function(s){return s.getBoundingClientRect().top+window.scrollY}),f=0;
+    for(var i=0;i<tops.length;i++){var nx=i+1<tops.length?tops[i+1]:document.documentElement.scrollHeight;if(y>=tops[i]){f=i+Math.min(1,(y-tops[i])/Math.max(1,nx-tops[i]))}}
+    f=Math.max(0,Math.min(secs.length-1,f));var cur=Math.min(secs.length-1,Math.floor(f+0.0001));
+    Array.prototype.forEach.call(chips.children,function(b,k){var d=Math.abs(k-(f-0.0)),sc=1+0.75*Math.max(0,1-Math.abs(k-Math.min(secs.length-1,f))/1.5);b.style.setProperty("--s",sc.toFixed(3));b.setAttribute("aria-current",String(k===cur))});
+  }
+  function hide(){if(!hold)rail.classList.remove("show")}
+  function show(){rail.classList.add("show");clearTimeout(t);t=setTimeout(hide,2000);if(!raf)raf=requestAnimationFrame(spy)}
+  window.addEventListener("scroll",show,{passive:true});window.addEventListener("resize",function(){if(!raf)raf=requestAnimationFrame(spy)});
+  rail.addEventListener("pointerenter",function(){hold=true;clearTimeout(t)});
+  rail.addEventListener("pointerleave",function(){hold=false;clearTimeout(t);t=setTimeout(hide,2000)});
+  rail.addEventListener("click",function(){hold=false;show()});
+  spy();
+})();
+
+/* ---------- confused flow ---------- */
+var breaths=0,twoT=null;
+function resetVeil(){breaths=0;$("breathBtn").textContent="נשימה 1 מתוך 3";$("step1").hidden=false;$("step2").hidden=true;$("step3").hidden=true;$("twoCount").hidden=true;$("twoBtn").hidden=false;$("factInput").value="";$("twoInput").value="";clearInterval(twoT)}
+function openVeil(){resetVeil();$("veil").classList.add("open");$("breathBtn").focus()}
+$("fabTop").addEventListener("click",openVeil);
+$("veilClose").addEventListener("click",function(){$("veil").classList.remove("open");clearInterval(twoT);$("fabTop").focus()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("veilClose").click()});
+$("breathBtn").addEventListener("click",function(){breaths++;if(breaths>=3){$("step1").hidden=true;$("step2").hidden=false;$("factInput").focus()}else this.textContent="נשימה "+(breaths+1)+" מתוך 3"});
+$("factBtn").addEventListener("click",function(){$("step2").hidden=true;$("step3").hidden=false;$("twoInput").focus()});
+$("twoBtn").addEventListener("click",function(){
+  var left=120,c=$("twoCount");c.hidden=false;this.hidden=true;c.textContent="2:00";
+  if(S.ready)saveDay({confused:(S.day.confused||0)+1});
+  twoT=setInterval(function(){left--;c.textContent=Math.floor(left/60)+":"+pad(left%60);if(left<=0){clearInterval(twoT);c.textContent="נגמר. חזרת."}},1000);
+});
+
+/* ---------- calendar ---------- */
+function paintAgenda(msg){
+  var ul=$("agenda");ul.textContent="";
+  if(msg){var li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");a.className="t";b.className="p";b.textContent=msg;li.appendChild(a);li.appendChild(b);ul.appendChild(li);return}
+  var nowD=new Date();
+  S.events.forEach(function(e){
+    var li=document.createElement("li"),t=document.createElement("span"),box=document.createElement("div"),w=document.createElement("div");
+    t.className="t";t.textContent=e.allDay?"כל היום":hm(e.start);w.className="w";w.textContent=e.title;box.appendChild(w);
+    if(e.place){var p=document.createElement("div");p.className="p";p.textContent=e.place;box.appendChild(p)}
+    if(!e.allDay&&e.end&&e.end<nowD)li.className="past";else if(!e.allDay&&e.start<=nowD&&e.end>nowD)li.className="now";
+    li.appendChild(t);li.appendChild(box);ul.appendChild(li);
+  });
+}
+function takeEvents(payload){
+  var p=payload;
+  try{if(typeof p==="string")p=JSON.parse(p);if(p&&!p.events&&Array.isArray(p.content)){for(var i=0;i<p.content.length;i++){if(p.content[i]&&p.content[i].text){p=JSON.parse(p.content[i].text);break}}}}catch(e){p=null}
+  if(!p||!Array.isArray(p.events)){paintAgenda("היומן החזיר תשובה שהדף לא הצליח לקרוא.");return}
+  S.events=p.events.filter(function(e){return e&&e.status!=="cancelled"}).map(function(e){
+    var s=e.start||{},en=e.end||{},allDay=!s.dateTime;
+    return {title:String(e.summary||"ללא כותרת"),place:e.location?String(e.location):"",allDay:allDay,start:allDay?new Date(TODAY+"T00:00:00"):new Date(s.dateTime),end:en.dateTime?new Date(en.dateTime):null};
+  }).sort(function(a,b){return a.start-b.start});
+  if(!S.events.length)paintAgenda("אין אירועים ביומן להיום.");else paintAgenda();
+  $("agendaFresh").textContent="עודכן ב-"+hm(new Date())+".";
+  renderNudge(dayType(S.day));
+}
+(function(){
+  var input={startTime:TODAY+"T00:00:00",endTime:TODAY+"T23:59:00",orderBy:"startTime",pageSize:25};
+  function off(){paintAgenda("היומן לא מחובר לדף הזה כרגע.")}
+  var guard=setTimeout(function(){if(!S.events)paintAgenda("היומן עדיין לא ענה. הדף ימשיך לנסות.")},12000);
+  try{
+    if(!(window.claude&&typeof window.claude.use==="function")){clearTimeout(guard);off();return}
+    window.claude.use("mcp").then(function(m){
+      if(!m){clearTimeout(guard);off();return}
+      if(typeof m.watchTool==="function"){
+        m.watchTool("Google Calendar","list_events",input,function(ev){
+          clearTimeout(guard);
+          if(ev&&ev.type==="data"&&ev.result)takeEvents(ev.result.payload);
+          else if(ev&&ev.type==="error"&&!S.events)paintAgenda("לא הצלחתי לקרוא את היומן. בדוק שהחיבור ליומן פעיל.");
+        },{refetchInterval:600000});
+      }else if(typeof m.callTool==="function"){
+        m.callTool("Google Calendar","list_events",input).then(function(r){clearTimeout(guard);takeEvents(r&&r.payload)},function(){clearTimeout(guard);paintAgenda("לא הצלחתי לקרוא את היומן. בדוק שהחיבור ליומן פעיל.")});
+      }else{clearTimeout(guard);off()}
+    },function(){clearTimeout(guard);off()});
+  }catch(e){clearTimeout(guard);off()}
+})();
+
+/* ---------- desktop app: icon and install button ---------- */
+(function(){
+  try{
+    if(!(window.claude&&typeof window.claude.use==="function"))return;
+    window.claude.use("desktop").then(function(d){
+      if(!d)return;
+      if(d.app&&d.app.dock){
+        fetch("logo.png").then(function(r){return r.blob()}).then(function(b){return new Promise(function(res,rej){var f=new FileReader();f.onload=function(){res(f.result)};f.onerror=rej;f.readAsDataURL(b)})}).then(function(u){return d.app.dock.setIcon(u)}).catch(function(){});
+        if(d.window)d.window.setOptions({width:460,height:860,minWidth:360,minHeight:560,backgroundColor:"#0d1424"}).catch(function(){});
+        return;
+      }
+      if(!d.install)return;
+      var btn=$("installBtn");
+      function offer(st){
+        if(st==="opened"||st==="cancelled")return;
+        var open=st==="installed"&&d.install.open;
+        if(open||st==="available"){btn.hidden=false;btn.textContent=open?"פתח את האפליקציה":"התקן כאפליקציה";btn.onclick=function(){d.install[open?"open":"request"]().then(offer,function(){})}}
+        else btn.hidden=true;
+      }
+      d.install.state().then(offer,function(){});
+    },function(){});
+  }catch(e){}
+})();
+
+renderAll();renderTasks();renderLog();
+setInterval(function(){renderNudge(dayType(S.day));if(S.events&&S.events.length)paintAgenda()},60000);
+})();
+</script>
+</body>
+</html>
