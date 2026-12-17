@@ -434,6 +434,7 @@ blockquote cite{font-style:normal;font-size:13px;color:var(--mut)}
 <script>/* האני המואר: one personal system. Local-first; habits are shared with the habits app
    (same origin, same storage key, same Gist), so both apps always show the same data. */
 'use strict';
+const IMG_V = 2; /* bump when the vision images change, so phones load the new pictures */
 const PUB = JSON.parse(document.getElementById('data').textContent);
 let C = PUB; // public content, plus personal content once it is unlocked on this device
 const ICONS = JSON.parse(document.getElementById('icons').textContent);
@@ -1037,7 +1038,7 @@ function quoteHtml(type) {
 function boardTodayHtml() {
   const v = C.board[dayIndex() % C.board.length];
   return sec('t-board', 'eye', 'החזון של היום', `${h2('eye', 'החזון לגיל 40, חלק של היום')}
-    <img class="board-img" src="img/${v.f}.jpg" alt="${esc(v.t)}" loading="lazy" width="880" height="1100">
+    <img class="board-img" src="img/${v.f}.jpg?v=${IMG_V}" alt="${esc(v.t)}" loading="lazy" width="880" height="1100">
     <div class="board-t">${esc(v.t)}</div><p class="muted">${esc(v.m)}</p>
     <div class="act"><b>עשר דקות היום:</b> ${esc(v.a)}</div>
     <button class="link" data-action="tab" data-tab="me" data-goto="m-board">לכל לוח החזון</button>`);
@@ -1217,10 +1218,10 @@ function renderMe() {
     ${!hasPriv() ? '' : sec('m-v38', 'star', 'הצלחות לגיל 38', `${h2('star', 'הצלחות לגיל 38')}<p class="lede">כתובות בזמן הווה, כמו שכתבת. מתחת לכל אחת: ההרגלים שבונים אותה, ואחוז העקביות ב-30 הימים האחרונים.</p>
       <ul class="goals">${C.vision38.map((g) => { const ls = g.link.map(byName).filter(Boolean); return `<li>${ic(g.icon)}<div><p>${esc(g.t)}</p>${ls.length ? `<div class="links">${ls.map((h) => { const r = rangePct(h, from, tk); return `<span>${esc(h.emoji)} ${hn(h)} <b class="${statusClass(r.pct)}">${pctText(r.pct)}</b></span>`; }).join('')}</div>` : ''}</div></li>`; }).join('')}</ul>`)}
     ${sec('m-board', 'eye', 'החזון לגיל 40', `${h2('eye', 'החזון לגיל 40')}
-      <img class="board-img" src="img/${v.f}.jpg" alt="${esc(v.t)}" width="880" height="1100">
+      <img class="board-img" src="img/${v.f}.jpg?v=${IMG_V}" alt="${esc(v.t)}" width="880" height="1100">
       <div class="viewer-nav"><button class="icon-btn" data-action="board" data-d="-1" aria-label="התמונה הקודמת">${ic('chevron-right')}</button><span class="muted small">${UI.board + 1} מתוך ${C.board.length}</span><button class="icon-btn" data-action="board" data-d="1" aria-label="התמונה הבאה">${ic('chevron-left')}</button></div>
       <div class="board-t">${esc(v.t)}</div><p class="muted">${esc(v.m)}</p><div class="act"><b>עשר דקות היום:</b> ${esc(v.a)}</div>
-      <div class="gal">${C.board.map((b, i) => `<button data-action="board-go" data-i="${i}" aria-current="${i === UI.board}" aria-label="${esc(b.t)}"><img src="thumb/${b.f}.jpg" alt="" loading="lazy" width="84" height="84"></button>`).join('')}</div>`)}
+      <div class="gal">${C.board.map((b, i) => `<button data-action="board-go" data-i="${i}" aria-current="${i === UI.board}" aria-label="${esc(b.t)}"><img src="thumb/${b.f}.jpg?v=${IMG_V}" alt="" loading="lazy" width="84" height="84"></button>`).join('')}</div>`)}
     ${!hasPriv() ? '' : sec('m-principles', 'shield', 'העקרונות שלי', `${h2('shield', 'העקרונות שלי')}
       <ol class="laws">${C.principles.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
       <p class="small muted">${esc(C.principles.source)}. ההסבר המלא לכל עיקרון נמצא במסמך שלך.</p>
@@ -1521,7 +1522,7 @@ async function importFile(file) {
 }
 
 /* ------------------------------------------------------------------ lifecycle */
-const APP_VERSION = '2.0.3';
+const APP_VERSION = '2.0.4';
 window.addEventListener('storage', (e) => { if (e.key === LS_STATE || e.key === LS_IH) render(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
