@@ -434,7 +434,7 @@ blockquote cite{font-style:normal;font-size:13px;color:var(--mut)}
 <script>/* האני המואר: one personal system. Local-first; habits are shared with the habits app
    (same origin, same storage key, same Gist), so both apps always show the same data. */
 'use strict';
-const IMG_V = 4; /* bump when the vision images change, so phones load the new pictures */
+const IMG_V = 5; /* bump when the vision images change, so phones load the new pictures */
 const PUB = JSON.parse(document.getElementById('data').textContent);
 let C = PUB; // public content, plus personal content once it is unlocked on this device
 const ICONS = JSON.parse(document.getElementById('icons').textContent);
@@ -1522,7 +1522,7 @@ async function importFile(file) {
 }
 
 /* ------------------------------------------------------------------ lifecycle */
-const APP_VERSION = '2.0.6';
+const APP_VERSION = '2.0.7';
 window.addEventListener('storage', (e) => { if (e.key === LS_STATE || e.key === LS_IH) render(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
