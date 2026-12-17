@@ -569,6 +569,22 @@ function applyPrivate(extra) {
 }
 applyPrivate();
 const hasPriv = () => !!PRIV;
+async function unlockFromHash(hash = location.hash) {
+  const m = hash.match(/^#u=([A-Za-z0-9_-]+)$/);
+  if (!m) return false;
+  const clean = () => history.replaceState(null, '', location.pathname + '#today');
+  try {
+    const s64 = m[1].replace(/-/g, '+').replace(/_/g, '/'), b64 = s64 + '='.repeat((4 - (s64.length % 4)) % 4);
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const txt = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+    const o = JSON.parse(txt);
+    if (!isContent(o)) throw new Error('not content');
+    applyPrivate(o); clean(); scheduleSync();
+    toast('התוכן האישי נפתח במכשיר הזה');
+    return true;
+  } catch (e) { clean(); toast('הקישור לא נפתח. בקש קישור חדש.'); return false; }
+}
 const PART_KEYS = C.parts.map((p) => p.k);
 const habitsList = () => Object.values(S.habits).filter((h) => !h.deleted).sort((a, b) => a.order - b.order || a.t - b.t);
 const scheduled = (h, dk) => !h.deleted && dk >= h.start && h.days.includes(dow(dk));
@@ -1377,13 +1393,13 @@ function spy() {
   $$('.rc', chipsEl).forEach((b, k) => { b.style.setProperty('--s', (1 + 0.75 * Math.max(0, 1 - Math.abs(k - f) / 1.5)).toFixed(3)); b.setAttribute('aria-current', String(k === cur)); });
 }
 function railHide() { if (!railHold) rail.classList.remove('show'); }
-function railShow() { if (secs.length < 3 || UI.sheet) return; rail.classList.add('show'); clearTimeout(railT); railT = setTimeout(railHide, 2000); if (!raf) raf = requestAnimationFrame(spy); }
+function railShow() { if (secs.length < 3 || UI.sheet) return; rail.classList.add('show'); clearTimeout(railT); railT = setTimeout(railHide, 1000); if (!raf) raf = requestAnimationFrame(spy); }
 window.addEventListener('scroll', railShow, { passive: true });
 window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(spy); });
 rail.addEventListener('pointerenter', () => { railHold = true; clearTimeout(railT); });
-rail.addEventListener('pointerleave', () => { railHold = false; clearTimeout(railT); railT = setTimeout(railHide, 2000); });
+rail.addEventListener('pointerleave', () => { railHold = false; clearTimeout(railT); railT = setTimeout(railHide, 1000); });
 rail.addEventListener('focusin', () => { railHold = true; clearTimeout(railT); rail.classList.add('show'); });
-rail.addEventListener('focusout', () => { railHold = false; railT = setTimeout(railHide, 2000); });
+rail.addEventListener('focusout', () => { railHold = false; railT = setTimeout(railHide, 1000); });
 
 /* ------------------------------------------------------------------ actions */
 const A = {
@@ -1505,7 +1521,7 @@ async function importFile(file) {
 }
 
 /* ------------------------------------------------------------------ lifecycle */
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.0.2';
 window.addEventListener('storage', (e) => { if (e.key === LS_STATE || e.key === LS_IH) render(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
@@ -1515,7 +1531,10 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', () => sync.run());
 window.addEventListener('offline', () => { if (lsGet(LS_TOKEN)) sync.set('offline'); });
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== UI.tab) setTab(h); });
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#u=')) { unlockFromHash().then(() => setTab('today')); return; }
+  const h = location.hash.slice(1); if (TABS.includes(h) && h !== UI.tab) setTab(h);
+});
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); UI.installEvt = e; if (UI.tab === 'today') render(); });
 window.addEventListener('appinstalled', () => { UI.installEvt = null; toast('האפליקציה הותקנה'); });
 setInterval(() => { if (document.visibilityState === 'visible' && UI.tab === 'today' && !UI.sheet && !document.activeElement.matches('textarea,input')) render(); }, 5 * 60 * 1000);
@@ -1524,7 +1543,9 @@ setInterval(() => { if (document.visibilityState === 'visible' && UI.tab === 'to
   const h = location.hash.slice(1);
   $$('#tabbar button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   sync.set(lsGet(LS_TOKEN) ? (navigator.onLine ? 'syncing' : 'offline') : 'local');
+  const startHash = location.hash;
   setTab(TABS.includes(h) ? h : 'today');
+  if (startHash.startsWith('#u=')) unlockFromHash(startHash).then((ok) => { if (ok) render(); });
   sync.run();
   startCalendar();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && /(^|\.)github\.io$/.test(location.hostname)) {
