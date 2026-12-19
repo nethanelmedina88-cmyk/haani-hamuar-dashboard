@@ -1,6 +1,6 @@
 /* האני המואר: offline support. Page: network first (fresh version), cached fallback.
-   Images and fonts: cache first. GitHub API and audio: network only. */
-const VERSION = 'hh-v2.0.8';
+   Images and fonts: cache first. GitHub API and audio (mp3, and the encrypted value files): network only. */
+const VERSION = 'hh-v2.0.9';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'logo.png'];
 
 self.addEventListener('install', (e) => {
@@ -13,7 +13,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.hostname === 'api.github.com' || /\.mp3$/.test(url.pathname) || req.headers.has('range')) return;
+  if (url.hostname === 'api.github.com' || /\.(mp3|bin)$/.test(url.pathname) || req.headers.has('range')) return;
   const sameScope = url.origin === location.origin && url.pathname.startsWith(new URL(self.registration.scope).pathname);
   if (req.mode === 'navigate' || (sameScope && /\/(index\.html)?$/.test(url.pathname))) {
     e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(VERSION).then((c) => c.put('index.html', copy)); return r; })
