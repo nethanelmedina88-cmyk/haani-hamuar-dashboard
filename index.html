@@ -1360,12 +1360,15 @@ async function valueUrl(v) {
   if (VAL_URL.has(id)) return VAL_URL.get(id);
   const name = Array.from((await sha256('haani-values-file-v1\n' + id)).slice(0, 8), (x) => x.toString(16).padStart(2, '0')).join('');
   if (!(C.valueAudio || []).includes(name)) throw new Error('no-rec');
-  const r = await fetch(`audio/v-${name}.bin?v=${AUD_V}`);
-  if (!r.ok) throw new Error('net');
-  const buf = new Uint8Array(await r.arrayBuffer());
-  const key = await crypto.subtle.importKey('raw', await sha256('haani-values-key-v1\n' + id), 'AES-GCM', false, ['decrypt']);
-  const mp3 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
-  const url = URL.createObjectURL(new Blob([mp3], { type: 'audio/mpeg' }));
+  let url = `audio/v-${name}.mp3?v=${AUD_V}`; // the private Claude version holds the text itself, so its copies are plain MP3
+  if (!EMBED) {
+    const r = await fetch(`audio/v-${name}.bin?v=${AUD_V}`);
+    if (!r.ok) throw new Error('net');
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const key = await crypto.subtle.importKey('raw', await sha256('haani-values-key-v1\n' + id), 'AES-GCM', false, ['decrypt']);
+    const mp3 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+    url = URL.createObjectURL(new Blob([mp3], { type: 'audio/mpeg' }));
+  }
   VAL_URL.set(id, url);
   return url;
 }
