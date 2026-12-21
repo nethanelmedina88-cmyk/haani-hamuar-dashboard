@@ -1,6 +1,6 @@
 /* האני המואר: offline support. Page: network first (fresh version), cached fallback.
    Images and fonts: cache first. GitHub API and audio (mp3, and the encrypted value files): network only. */
-const VERSION = 'hh-v2.1.0';
+const VERSION = 'hh-v2.1.1';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'logo.png'];
 
 self.addEventListener('install', (e) => {
