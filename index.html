@@ -121,6 +121,22 @@ p{margin:0 0 var(--s12)}
 
 /* ---------- morning check ---------- */
 .qlabel{font-size:16px;font-weight:500;margin:var(--s16) 0 var(--s8)}
+.anc{display:flex;align-items:center;justify-content:space-between;gap:var(--s12);padding:var(--s12) var(--s16);margin-bottom:var(--s8);border:1px solid var(--line2);background:var(--s1)}
+.anc.on{border-color:var(--gold)}
+.anc-t{display:flex;align-items:center;gap:var(--s12);min-width:0}
+.anc-t .ic{color:var(--gold2);flex:none}
+.anc-t b{display:block;font-size:18px}
+.anc-t small{display:block;font-size:14px;line-height:1.5;color:var(--mut)}
+.anc-b{display:flex;gap:var(--s8);flex:none}
+.anc-b button{min-height:48px;min-width:64px;padding:0 var(--s12);display:inline-flex;align-items:center;justify-content:center;gap:var(--s4);border:1px solid var(--line2);font-size:16px}
+.anc-b button:first-child{border-color:var(--gold);color:var(--gold2);font-weight:700}
+.anc-b button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1B1406;font-weight:700}
+.anc-w{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s8);margin:var(--s16) 0 var(--s8)}
+.anc-w div{display:grid;gap:var(--s4);text-align:center;font-size:14px;color:var(--mut)}
+.anc-w .today span{color:var(--gold2);font-weight:700}
+.anc-w i{height:8px;background:var(--s3)}
+.anc-w .v2{background:var(--gold)}
+.anc-w .v1{background:linear-gradient(to left,var(--gold) 50%,var(--s3) 50%)}
 .check-sum{display:flex;align-items:center;justify-content:space-between;gap:var(--s12);padding:var(--s16);border:1px solid var(--line);background:var(--s1);font-size:16px}
 
 /* ---------- day plan ---------- */
@@ -983,6 +999,58 @@ function ctxHtml(k, dk) {
   if (k === 'night') return `<div class="ctx"><h4>${ic('moon-star', 'sm')}לפני השינה</h4><p>שלוש שאלות קצרות וסוגרים את היום. אחר כך קוראים את ההצלחות לגיל 38, ונרדמים לעברן.</p><button class="link" data-action="goto" data-id="t-close">לסגירת היום</button>${hasPriv() ? ' <button class="link" data-action="tab" data-tab="me" data-goto="m-v38">להצלחות לגיל 38</button>' : ''}</div>`;
   return '';
 }
+/* ------------------------------------------------------------------ three anchors */
+/* Three things a day, each with a full version (2) and a small one for a hard day (1).
+   Marking a full anchor also marks the matching habits, so nothing is ticked twice. "Night" is last night. */
+const ANCHORS = [
+  { k: 'n', icon: 'moon', he: 'לילה', full: 'הטלפון נטען מחוץ לחדר', small: 'הטלפון בחוץ, גם אם מאוחר' },
+  { k: 'm', icon: 'sunrise', he: 'בוקר', full: 'תפילין, ואמונה אחת בקול', small: '3 נשימות ואמונה אחת' },
+  { k: 'b', icon: 'dumbbell', he: 'גוף', full: 'האימון של היום', small: '10 דקות של תנועה' },
+];
+const anchorHabits = (k, dk) => habitsList().filter((h) => scheduled(h, dk) && (k === 'n' ? meta(h).part === 'night' : k === 'm' ? meta(h).part === 'dawn' && meta(h).core : Object.values(KIND_HABIT).includes(h.name.trim())));
+function anchorVal(k, dk) {
+  const v = dayGet(dk, 'a-' + k), hs = anchorHabits(k, dk);
+  if (hs.length && (k === 'b' ? hs.some((h) => isDone(h.id, dk)) : hs.every((h) => isDone(h.id, dk)))) return 2;
+  return v;
+}
+function setAnchor(k, dk, v) {
+  const was = anchorVal(k, dk);
+  daySet(dk, 'a-' + k, v);
+  if (v === 2 || was === 2) anchorHabits(k, dk).forEach((h) => { if (isDone(h.id, dk) !== (v === 2)) setDone(h.id, dk, v === 2); });
+}
+function anchorsHtml(dk) {
+  const ws = weekStart(dk), days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(ws, i));
+  const hit = days.reduce((n, d) => n + ANCHORS.filter((a) => d <= dk && anchorVal(a.k, d) > 0).length, 0);
+  return sec('t-anchors', 'anchor', 'שלושת העוגנים', `${h2('anchor', 'שלושת העוגנים')}
+    ${ANCHORS.map((a) => { const v = anchorVal(a.k, dk); return `<div class="anc ${v ? 'on' : ''}"><div class="anc-t">${ic(a.icon)}<span><b>${a.he}</b><small>${v === 1 ? a.small : a.full}</small></span></div>
+      <div class="anc-b"><button data-action="anchor" data-k="${a.k}" data-v="2" aria-pressed="${v === 2}" aria-label="${a.he}: ${a.full}">${v === 2 ? ic('check', 'sm') : ''}עשיתי</button><button data-action="anchor" data-k="${a.k}" data-v="1" aria-pressed="${v === 1}" aria-label="${a.he}, גרסה קטנה: ${a.small}">${v === 1 ? ic('check', 'sm') : ''}קטן</button></div></div>`; }).join('')}
+    <div class="anc-w" role="img" aria-label="השבוע סומנו ${hit} מתוך 21">${days.map((d, i) => `<div class="${d === dk ? 'today' : ''}"><span>${DAY_LETTERS[i]}</span>${ANCHORS.map((a) => { const v = d <= dk ? anchorVal(a.k, d) : null; return `<i class="${v === 2 ? 'v2' : v === 1 ? 'v1' : ''}"></i>`; }).join('')}</div>`).join('')}</div>
+    <p class="small muted">השבוע: ${hit} מתוך 21. "קטן" נחשב הצלחה.</p>`);
+}
+/* a link written in a chat marks anchors here: #m=2026-12-30.n2.m1.b2, several days joined by ~ */
+function marksFromHash(hash) {
+  const m = hash.match(/^#m=([\d.\-nmb~]+)$/);
+  if (!m) return false;
+  history.replaceState(null, '', location.pathname + '#today');
+  const tk = todayKey(), min = addDays(tk, -14); let n = 0;
+  readStored();
+  for (const part of m[1].split('~')) {
+    const [dk, ...ms] = part.split('.');
+    if (!/^\d{4}-\d\d-\d\d$/.test(dk) || dk > tk || dk < min) continue;
+    for (const x of ms) if (/^[nmb][012]$/.test(x)) { setAnchor(x[0], dk, Number(x[1])); n++; }
+  }
+  if (n) save();
+  setTab('today'); toast(n ? 'סומן באפליקציה' : 'הקישור ישן מדי או לא תקין');
+  return true;
+}
+const LS_PLAN = 'ih.planOpen';
+function planHtml(dk, type, pos) {
+  if (!habitsList().length) return dayPlanHtml(dk, type, pos);
+  if (lsGet(LS_PLAN) === '1') return dayPlanHtml(dk, type, pos) + `<button class="btn block" data-action="plan" data-v="0">הסתר את שאר ההרגלים</button>`;
+  const st = dayStat(dk);
+  return sec('t-day', 'list-checks', 'ההרגלים של היום', `${h2('list-checks', 'שאר ההרגלים')}
+    <p class="lede">בונוס, אחרי שלושת העוגנים.</p><button class="btn block" data-action="plan" data-v="1">${ic('chevron-down')}הצג הכול (${st.done} מתוך ${st.total})</button>`);
+}
 function dayPlanHtml(dk, type, pos) {
   const list = habitsList().filter((h) => scheduled(h, dk));
   if (!habitsList().length) {
@@ -1177,7 +1245,7 @@ function renderToday() {
       ${sl != null && en != null && !UI.editCheck ? `<div class="check-sum" style="margin-top:12px"><span>ישנת ${sl === 4 ? 'עד 4' : sl === 9 ? '9 ומעלה' : sl} שעות, אנרגיה ${en} מתוך 5</span><button class="link" data-action="edit-check">שינוי</button></div>` : ''}
       ${UI.installEvt ? `<button class="btn install-chip" data-action="install">${ic('download')}התקן כאפליקציה</button>` : ''}
     </header>
-    ${checkHtml(dk)}${dayPlanHtml(dk, type, pos)}${tasksHtml()}${agendaHtml()}${torahHtml()}${wordHtml()}${quoteHtml(type)}${boardTodayHtml()}${closeHtml(dk)}
+    ${anchorsHtml(dk)}${checkHtml(dk)}${planHtml(dk, type, pos)}${tasksHtml()}${agendaHtml()}${torahHtml()}${wordHtml()}${quoteHtml(type)}${boardTodayHtml()}${closeHtml(dk)}
     <p class="foot">${esc(C.identity.renew)}</p>`;
 }
 
@@ -1664,6 +1732,8 @@ const A = {
   cell: (el) => A.toggle(el),
   check: (el) => { readStored(); daySet(todayKey(), el.dataset.f, Number(el.dataset.v)); const dk = todayKey(); if (dayGet(dk, 'sleep') != null && dayGet(dk, 'energy') != null && el.dataset.f === 'energy') UI.editCheck = false; save(); render(); },
   'edit-check': () => { UI.editCheck = true; render(); setTimeout(() => goTo('t-check'), 30); },
+  anchor: (el) => { readStored(); const k = el.dataset.k, v = Number(el.dataset.v), dk = todayKey(), off = anchorVal(k, dk) === v; setAnchor(k, dk, off ? 0 : v); save(); render(); if (!off) { vibrate(20); if (ANCHORS.every((a) => anchorVal(a.k, dk) > 0)) toast('שלושת העוגנים של היום סומנו'); } },
+  plan: (el) => { lsSet(LS_PLAN, el.dataset.v); render(); },
   mind: (el) => { readStored(); setMind(todayKey(), el.dataset.f, Number(el.dataset.v)); save(); render(); },
   'close-day': () => { readStored(); daySet(todayKey(), 'closed', true); save(); render(); toast('היום נסגר. לילה טוב.'); },
   'task-done': (el) => { readStored(); const t = IH.tasks[el.dataset.id]; if (t) IH.tasks[t.id] = { ...t, done: el.checked, t: now() }; save(); render(); },
@@ -1768,7 +1838,7 @@ async function importFile(file) {
 }
 
 /* ------------------------------------------------------------------ lifecycle */
-const APP_VERSION = '2.1.2';
+const APP_VERSION = '2.2.0';
 window.addEventListener('storage', (e) => { if (e.key === LS_STATE || e.key === LS_IH) render(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
@@ -1779,6 +1849,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => sync.run());
 window.addEventListener('offline', () => { if (lsGet(LS_TOKEN)) sync.set('offline'); });
 window.addEventListener('hashchange', () => {
+  if (marksFromHash(location.hash)) return;
   if (location.hash.startsWith('#u=')) { unlockFromHash().then(() => setTab('today')); return; }
   const h = location.hash.slice(1); if (TABS.includes(h) && h !== UI.tab) setTab(h);
 });
@@ -1792,6 +1863,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && UI.tab === 'to
   sync.set(lsGet(LS_TOKEN) ? (navigator.onLine ? 'syncing' : 'offline') : 'local');
   const startHash = location.hash;
   setTab(TABS.includes(h) ? h : 'today');
+  marksFromHash(startHash);
   if (startHash.startsWith('#u=')) unlockFromHash(startHash).then((ok) => { if (ok) render(); });
   sync.run();
   startCalendar();
